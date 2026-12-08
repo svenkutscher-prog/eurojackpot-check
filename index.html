@@ -102,17 +102,7 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
 .overlay{position:fixed;inset:0;background:var(--shade);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .overlay.open{display:flex}
 .sheet{background:var(--paper);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
-.sheet h4{margin:0 0 4px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--print)}
-.sheet .hint{margin:0 0 12px;color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.grid.e{grid-template-columns:repeat(6,1fr)}
-.pick{aspect-ratio:1;border:1.5px solid var(--print-soft);background:var(--slip);color:var(--print);border-radius:8px;font:700 19px "Barlow Condensed","Arial Narrow",Arial,sans-serif;padding:0}
-.grid.e .pick{border-color:var(--euro-soft);color:var(--euro)}
-.pick[aria-pressed="true"]{background:var(--print);border-color:var(--print);color:var(--paper)}
-.grid.e .pick[aria-pressed="true"]{background:var(--euro-fill);border-color:var(--euro-fill);color:#fff}
-.sublabel{display:flex;justify-content:space-between;margin:16px 0 8px;font-weight:600}
-.sublabel span{color:var(--muted);font-weight:400}
-.date{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--slip);color:var(--ink)}
+.sheet h4{margin:0 0 10px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--print)}
 .sheet-actions{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.show{opacity:1}
@@ -132,12 +122,33 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
 .schein .btn{flex:none;padding:6px 14px;font-size:15px}
 .schein.rot{border-color:var(--print);background:var(--print-soft)}
 .schein.rot .sc-zeile,.schein.rot .sc-zeile span{color:var(--print)}
-.sc-felder{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
-.sc-felder label{font-weight:600}
-.wochen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.wochen button{border:1.5px solid var(--print-soft);background:var(--slip);color:var(--print);border-radius:10px;padding:10px 4px;font-weight:600}
-.wochen button:active{background:var(--print);color:var(--paper)}
-.sc-vorschau{margin:14px 0 0;font-weight:600}
+.schein.gruen{border-color:var(--win);background:var(--win-bg)}
+
+/* Fenster "Schein": Verlängern / Neuer Schein – ohne Kalender */
+.sc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--slip);padding:4px;border-radius:999px;margin-bottom:6px}
+.sc-tabs button{min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:600}
+.sc-tabs button[aria-selected="true"]{background:var(--print);color:var(--paper)}
+.sc-tabs.einzeln{grid-template-columns:1fr}
+.sc-lbl{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin:14px 0 8px}
+.sc-lbl span{color:var(--muted);font-weight:400;font-size:15px}
+.sc-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sc-chips.zwei{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc-chip{min-height:52px;border:1.5px solid var(--print-soft);background:var(--slip);color:var(--print);border-radius:12px;padding:6px 4px;line-height:1.1}
+.sc-chip b{display:block;font:700 22px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.sc-chip small{font-size:13px;color:var(--muted)}
+.sc-chip[aria-pressed="true"]{background:var(--print);border-color:var(--print);color:var(--paper)}
+.sc-chip[aria-pressed="true"] small{color:var(--paper)}
+.sc-leiste{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sc-fr{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 2px;text-align:center;line-height:1.15;min-height:52px}
+.sc-fr small{display:block;font-size:13px;color:var(--muted)}
+.sc-fr b{font:700 19px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.sc-fr.alt{background:var(--slip);color:var(--muted)}
+.sc-fr.neu{background:var(--win-bg);border-color:var(--win);color:var(--win)}
+.sc-fr.neu small{color:var(--win)}
+.sc-fr.ende{background:var(--win);border-color:var(--win);color:var(--paper)}
+.sc-fr.ende small{color:var(--paper)}
+.sc-erg{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--slip);font-weight:600}
+.sc-erg span{display:block;font-weight:400;color:var(--muted);font-size:15px}
 .sc-fehler{margin:10px 0 0;color:var(--print);font-size:15px}
 </style>
 </head>
@@ -162,22 +173,18 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
   <p class="foot">Tipps ändern: Datei tipps.json im GitHub-Repository bearbeiten. Angaben ohne Gewähr – maßgeblich ist die offizielle Gewinnauskunft auf eurojackpot.de. Teilnahme ab 18 Jahren.</p>
 </main>
 
-<!-- Schein ändern -->
+<!-- Schein verlängern / neu erfassen -->
 <div class="overlay" id="scSheet" role="dialog" aria-modal="true" aria-labelledby="scTitel">
   <div class="sheet">
     <h4 id="scTitel">Schein ändern</h4>
-    <p class="hint">Datum direkt wählen oder um +1 bis +4 Wochen verlängern. Gespeichert wird genau das Datum, das du wählst.</p>
-    <div class="sc-felder">
-      <label for="scVon">von</label><input type="date" class="date" id="scVon">
-      <label for="scBis">bis</label><input type="date" class="date" id="scBis">
+    <div class="sc-tabs" id="scTabs" role="tablist">
+      <button type="button" role="tab" id="scTabV">Verlängern</button>
+      <button type="button" role="tab" id="scTabN">Neuer Schein</button>
     </div>
-    <div class="wochen" id="scWochen" aria-label="Verlängern um">
-      <button type="button" data-w="1">+1</button>
-      <button type="button" data-w="2">+2</button>
-      <button type="button" data-w="3">+3</button>
-      <button type="button" data-w="4">+4</button>
-    </div>
-    <p class="sc-vorschau" id="scVorschau"></p>
+    <div id="scPane"></div>
+    <div class="sc-lbl">Abgedeckte Freitage <span id="scLegende"></span></div>
+    <div class="sc-leiste" id="scLeiste"></div>
+    <p class="sc-erg" id="scErg"></p>
     <p class="sc-fehler" id="scFehler" hidden></p>
     <div class="sheet-actions">
       <button type="button" class="btn" id="scAbbruch">Abbrechen</button>
@@ -350,48 +357,59 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
   function cleanSchein(s){
     if(!s) return null;
     if(isoOk(s.bis)) return{von:isoOk(s.von)?s.von:'',bis:s.bis};   // Datum so, wie eingegeben
-    const w=parseInt(s.wochen,10);                      // altes Format: Abgabedatum + Wochen
-    if(isoOk(s.abgabe)&&w>=1) return{von:s.abgabe,bis:plusWochen(aufFreitag(s.abgabe),w)};
+    const w=parseInt(s.wochen,10);                      // altes Format: Abgabedatum + Wochen (erster Freitag zählt mit)
+    if(isoOk(s.abgabe)&&w>=1) return{von:s.abgabe,bis:plusWochen(aufFreitag(s.abgabe),w-1)};
     return null;
   }
+  // Freitag, dessen Ziehung (20 Uhr) als nächste kommt
+  function naechsterFreitag(){const n=naechsterSchluss(new Date());return n?isoTag(n):aufFreitag(iso(new Date()))}
+  function scheinAbgelaufen(s){const e=tag(s.bis);if(e.getDay()===5)e.setHours(SCHLUSS_H,0,0,0);else e.setHours(23,59,59,0);return new Date()>e}
   function renderSchein(){
     const box=$('schein'); box.replaceChildren(); box.hidden=false;
     const zeile=el('p','sc-zeile'), b=el('button','btn',schein?'Ändern':'Erfassen'); b.type='button'; b.onclick=sheetOeffnen;
-    if(!schein){box.classList.remove('rot');zeile.textContent='Kein Schein erfasst';box.append(zeile,b);return}
-    const now=new Date(), bis=tag(schein.bis), ende=new Date(bis);
-    if(bis.getDay()===5) ende.setHours(SCHLUSS_H,0,0,0); else ende.setHours(23,59,59,0); // Freitag: bis zur Ziehung
+    box.classList.remove('rot','gruen');
+    if(!schein){zeile.textContent='Kein Schein erfasst';box.append(zeile,b);return}
+    const now=new Date(), bis=tag(schein.bis);
     const heute=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12,0,0);
-    const tage=Math.round((bis-heute)/86400000), abgelaufen=now>ende;
+    const tage=Math.round((bis-heute)/86400000), abgelaufen=scheinAbgelaufen(schein);
     let freitage=0; // Freitagsziehungen ab jetzt bis einschließlich "bis"
     for(let d=new Date(heute);d<=bis;d.setDate(d.getDate()+1)){if(d.getDay()===5){const z=new Date(d);z.setHours(SCHLUSS_H,0,0,0);if(z>now)freitage++}}
-    box.classList.toggle('rot',abgelaufen||tage<=7);
+    box.classList.add(abgelaufen||tage<=7?'rot':'gruen');
     const kurz=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
-    const status=abgelaufen?'abgelaufen':tage===0?'endet heute':`noch ${freitage}`;
+    const status=abgelaufen?'abgelaufen':tage===0?'endet heute':`noch ${freitage} Freitag${freitage===1?'':'e'}`;
     zeile.append(el('span',null,schein.von?'Laufzeit ':'Gültig bis '),schein.von?`${kurz(tag(schein.von))} – ${kurz(bis)}`:kurz(bis),el('span',null,' · '),status);
     zeile.title=`Schein bis ${bis.toLocaleDateString('de-DE')}, ${abgelaufen?'abgelaufen':freitage+' Freitagsziehung'+(freitage===1?'':'en')}`;
     box.append(zeile,b);
   }
 
-  // Freigabe-Code: von myplan auf diesem Gerät gespeichert, sonst aus dem myplan-Link der Startseite
+  // Freigabe-Code: von myplan auf diesem Gerät gespeichert, sonst aus dem myplan-Link der Startseite (projekte.json im Hauptordner)
   async function nouriCode(){
     try{const c=localStorage.getItem('nouriCode');if(c)return c}catch(e){}
-    try{
-      const r=await fetch('/github.io/projekte.json?t='+Date.now(),{cache:'no-store'});
-      if(r.ok){const j=await r.json();const p=(j.projekte||[]).find(x=>x&&/\/myplan(\/|#|\?|$)/i.test(x.url||''));
-        const m=p&&String(p.url).match(/#(?:.*&)?k=([^&]+)/);if(m)return decodeURIComponent(m[1])}
-    }catch(e){}
+    for(const pfad of ['/projekte.json','../projekte.json']){
+      try{
+        const r=await fetch(pfad+'?t='+Date.now(),{cache:'no-store'});
+        if(!r.ok) continue;
+        const j=await r.json();const p=(j.projekte||[]).find(x=>x&&/\/myplan(\/|#|\?|$)/i.test(x.url||''));
+        const m=p&&String(p.url).match(/#(?:.*&)?k=([^&]+)/);if(m)return decodeURIComponent(m[1]);
+      }catch(e){}
+    }
     return '';
   }
   const lokalMerken=()=>{try{localStorage.setItem('ej-schein',JSON.stringify({id:scheinId,schein}))}catch(e){}};
+  // Aus allen EJSchein-Einträgen den mit dem spätesten "bis" nehmen (es kann alte Doppel geben)
+  function bestenEintrag(rows){
+    let best=null;
+    (rows||[]).forEach(r=>{let f=r.fields;if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){f=null}}
+      const s=cleanSchein(f); if(s&&(!best||s.bis>best.s.bis)) best={id:r.id,s}});
+    return best;
+  }
   async function scheinAusDb(){
     const c=await nouriCode(); if(!c) return;
     try{
       const r=await fetch(`${DB.url}/rest/v1/records?select=id,fields&tbl=eq.${DB.tbl}`,{headers:{apikey:DB.key,'x-nouri-code':c}});
       if(!r.ok) return;
-      const rows=await r.json(); if(!rows[0]) return;
-      let f=rows[0].fields; if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){f=null}}
-      const s=cleanSchein(f); if(!s) return;
-      scheinId=rows[0].id; schein=s; lokalMerken(); renderSchein();
+      const b=bestenEintrag(await r.json()); if(!b) return;
+      scheinId=b.id; schein=b.s; lokalMerken(); renderSchein();
     }catch(e){}
   }
   const neueId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
@@ -399,54 +417,100 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
     const c=await nouriCode();
     if(!c) throw new Error('Freigabe-Code fehlt. Öffne myplan einmal auf diesem Gerät und versuche es dann erneut.');
     const h={apikey:DB.key,'x-nouri-code':c,'Content-Type':'application/json',Prefer:'return=representation'};
-    const r=scheinId
-      ?await fetch(`${DB.url}/rest/v1/records?id=eq.${encodeURIComponent(scheinId)}`,{method:'PATCH',headers:h,body:JSON.stringify({fields:s})})
-      :await fetch(`${DB.url}/rest/v1/records`,{method:'POST',headers:h,body:JSON.stringify({id:neueId(),tbl:DB.tbl,fields:s})});
+    // Alle EJSchein-Einträge auf den neuen Stand bringen – so bleiben keine alten Doppel mit altem Datum übrig
+    let r=await fetch(`${DB.url}/rest/v1/records?tbl=eq.${DB.tbl}`,{method:'PATCH',headers:h,body:JSON.stringify({fields:s})});
     if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(`Speichern fehlgeschlagen (${r.status}) ${t.slice(0,160)}`)}
-    const rows=await r.json().catch(()=>[]);
-    if(scheinId&&Array.isArray(rows)&&!rows.length){scheinId=null;return scheinSpeichern(s)} // Eintrag gab es nicht mehr -> neu anlegen
+    let rows=await r.json().catch(()=>[]);
+    if(!Array.isArray(rows)||!rows.length){ // noch kein Eintrag -> neu anlegen
+      r=await fetch(`${DB.url}/rest/v1/records`,{method:'POST',headers:h,body:JSON.stringify({id:neueId(),tbl:DB.tbl,fields:s})});
+      if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(`Speichern fehlgeschlagen (${r.status}) ${t.slice(0,160)}`)}
+      rows=await r.json().catch(()=>[]);
+    }
     if(rows[0]&&rows[0].id) scheinId=rows[0].id;
     schein=s; lokalMerken();
   }
 
-  // Fenster "Schein ändern"
-  function eingabe(){
-    const von=$('scVon').value, bisRoh=$('scBis').value;
-    const bis=isoOk(bisRoh)?bisRoh:'';
-    return{von:isoOk(von)&&(!bis||von<=bis)?von:'',bis,ok:!!bis}; // nur "bis" ist Pflicht; "von" nach "bis" wird ignoriert
+  // ---------- Fenster "Schein": Verlängern oder Neuer Schein, ohne Kalender ----------
+  const WOCHEN=[1,2,3,4,5,6,8,10];
+  let scModus='verl', scWahl=null, scAb='naechster';
+  const kurzIso=s=>tag(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+  const laeuft=()=>schein&&!scheinAbgelaufen(schein);
+  // erster neuer Freitag: beim Verlängern direkt nach dem alten Ende, sonst nächster Freitag
+  function scStart(){
+    if(scModus==='verl') return laeuft()?plusWochen(schein.bis,1):naechsterFreitag();
+    return scAb==='naechster'?naechsterFreitag():plusWochen(naechsterFreitag(),1);
   }
-  function vorschau(){
-    const e=eingabe();
-    $('scVorschau').textContent=e.ok?'Gültig bis '+tag(e.bis).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isoOk($('scVon').value)&&!e.von?' („von“ liegt danach und wird nicht gespeichert)':'')
-      :'Bis-Datum wählen';
-    $('scSpeichern').disabled=!e.ok;
+  function scErgebnis(){
+    if(!scWahl) return null;
+    const start=scStart(), bis=plusWochen(start,scWahl-1);
+    const von=scModus==='verl'&&laeuft()&&schein.von?schein.von:iso(new Date());
+    return{von,bis,start};
+  }
+  function scPane(){
+    const p=$('scPane'); p.replaceChildren();
+    const chip=(b,s,attr,val,an)=>{const x=el('button','sc-chip');x.type='button';x.dataset[attr]=val;x.setAttribute('aria-pressed',an);x.append(el('b',null,b),el('small',null,s));return x};
+    const reihe=(cls,kinder)=>{const d=el('div',cls);d.append(...kinder);return d};
+    const lbl=(t,info)=>{const d=el('div','sc-lbl',t);if(info)d.append(el('span',null,info));return d};
+    if(scModus==='verl'){
+      p.append(lbl('Um wie viele Wochen?',laeuft()?`läuft bis ${kurzIso(schein.bis)}`:'abgelaufen – ab nächstem Freitag'),
+        reihe('sc-chips',WOCHEN.map(n=>chip('+'+n,n===1?'Woche':'Wochen','w',n,scWahl===n))));
+    }else{
+      const f=naechsterFreitag();
+      p.append(lbl('Erste Ziehung'),reihe('sc-chips zwei',[chip(kurzIso(f),'nächster Freitag','ab','naechster',scAb==='naechster'),chip(kurzIso(plusWochen(f,1)),'Freitag danach','ab','danach',scAb==='danach')]),
+        lbl('Laufzeit'),reihe('sc-chips',WOCHEN.map(n=>chip(String(n),n===1?'Woche':'Wochen','w',n,scWahl===n))));
+    }
+  }
+  function scLeiste(){
+    const e=scErgebnis(), L=$('scLeiste'); L.replaceChildren();
+    const erster=naechsterFreitag(), alt=scModus==='verl'&&laeuft()?schein.bis:null;
+    const ende=e?e.bis:(alt||erster);
+    const anzahl=Math.min(12,Math.max(4,Math.round((tag(ende)-tag(erster))/(7*864e5))+1+(e?0:3)));
+    for(let i=0;i<anzahl;i++){
+      const d=plusWochen(erster,i), b=el('button','sc-fr'); b.type='button';
+      if(alt&&d<=alt) b.classList.add('alt');
+      if(e&&d>=e.start&&d<=e.bis) b.classList.add(d===e.bis?'ende':'neu');
+      b.append(el('small',null,'Fr'),el('b',null,kurzIso(d)));
+      b.setAttribute('aria-label','Bis Freitag '+kurzIso(d));
+      b.onclick=()=>{const n=Math.round((tag(d)-tag(scStart()))/(7*864e5))+1;if(n>=1){scWahl=n;scPane();scLeiste()}};
+      L.append(b);
+    }
+    $('scLegende').textContent=alt?'grau = schon bezahlt':'oder Endfreitag antippen';
+    const erg=$('scErg'); erg.replaceChildren();
+    if(!e){erg.textContent=scModus==='verl'?'Wochen wählen oder einen Freitag antippen.':'Laufzeit wählen oder Endfreitag antippen.';$('scSpeichern').disabled=true;return}
+    const n=Math.round((tag(e.bis)-tag(e.start))/(7*864e5))+1;
+    erg.append('Gilt bis '+tag(e.bis).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
+      el('span',null,`${scModus==='verl'?'+':''}${n} Freitagsziehung${n===1?'':'en'} · von ${kurzIso(e.von)}`+(scModus==='verl'&&!laeuft()&&schein?' · alter Schein war abgelaufen':'')));
+    $('scSpeichern').disabled=false;
+  }
+  function scModusSetzen(m){
+    scModus=m; scWahl=null;
+    $('scTabV').setAttribute('aria-selected',m==='verl'); $('scTabN').setAttribute('aria-selected',m==='neu');
+    $('scTabV').hidden=!schein; $('scTabs').classList.toggle('einzeln',!schein);
+    scPane(); scLeiste();
   }
   function sheetOeffnen(){
-    $('scVon').value=schein?schein.von:iso(new Date());
-    $('scBis').value=schein?schein.bis:'';
     $('scFehler').hidden=true; $('scTitel').textContent=schein?'Schein ändern':'Schein erfassen';
-    vorschau(); $('scSheet').classList.add('open'); document.addEventListener('keydown',sheetTaste);
+    scAb='naechster'; scModusSetzen(laeuft()?'verl':'neu');
+    $('scSheet').classList.add('open'); document.addEventListener('keydown',sheetTaste);
   }
   function sheetZu(){$('scSheet').classList.remove('open');document.removeEventListener('keydown',sheetTaste)}
   function sheetTaste(e){if(e.key==='Escape')sheetZu()}
-  $('scWochen').addEventListener('click',e=>{ // +1 … +4 Wochen auf das aktuelle "bis" (leer: nächster Freitag ab "von")
+  $('scPane').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
-    const von=$('scVon').value, bis=$('scBis').value;
-    const basis=isoOk(bis)?bis:aufFreitag(isoOk(von)?von:iso(new Date()));
-    $('scBis').value=plusWochen(basis,Number(b.dataset.w)); vorschau();
+    if(b.dataset.w) scWahl=Number(b.dataset.w);
+    if(b.dataset.ab) scAb=b.dataset.ab;
+    scPane(); scLeiste();
   });
-  $('scVon').addEventListener('input',vorschau);
-  $('scBis').addEventListener('input',vorschau);
-  $('scBis').addEventListener('change',vorschau);
-  $('scVon').addEventListener('change',vorschau);
+  $('scTabV').onclick=()=>scModusSetzen('verl');
+  $('scTabN').onclick=()=>scModusSetzen('neu');
   $('scAbbruch').onclick=sheetZu;
   $('scSheet').addEventListener('click',e=>{if(e.target===$('scSheet'))sheetZu()});
   $('scSpeichern').onclick=async()=>{
-    const e=eingabe(); if(!e.ok) return;
+    const e=scErgebnis(); if(!e) return;
     const b=$('scSpeichern'); b.disabled=true; b.textContent='Speichert …'; $('scFehler').hidden=true;
-    try{await scheinSpeichern({von:e.von,bis:e.bis});sheetZu();renderSchein();toast('Gespeichert')}
+    try{await scheinSpeichern({von:e.von,bis:e.bis});sheetZu();renderSchein();toast('Gespeichert · bis '+kurzIso(e.bis))}
     catch(err){$('scFehler').textContent=err.message||'Speichern fehlgeschlagen';$('scFehler').hidden=false}
-    finally{b.textContent='Speichern';vorschau()}
+    finally{b.textContent='Speichern';b.disabled=!scErgebnis()}
   };
   function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.z);toast.z=setTimeout(()=>e.classList.remove('show'),2500)}
 
