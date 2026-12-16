@@ -383,18 +383,24 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
   }
 
   // Freigabe-Code: von myplan auf diesem Gerät gespeichert, sonst aus dem myplan-Link der Startseite (projekte.json im Hauptordner)
-  async function nouriCode(){
-    try{const c=localStorage.getItem('nouriCode');if(c)return c}catch(e){}
+  // Alle bekannten Codes sammeln (Gerät + Startseiten-Link). Ein veralteter Code auf dem Gerät
+  // darf den gültigen Code aus projekte.json nicht mehr verdecken.
+  let gueltigerCode='';
+  async function nouriCodes(){
+    const liste=[];
+    if(gueltigerCode) liste.push(gueltigerCode);
+    try{const c=localStorage.getItem('nouriCode');if(c)liste.push(c)}catch(e){}
     for(const pfad of ['/projekte.json','../projekte.json']){
       try{
         const r=await fetch(pfad+'?t='+Date.now(),{cache:'no-store'});
         if(!r.ok) continue;
         const j=await r.json();const p=(j.projekte||[]).find(x=>x&&/\/myplan(\/|#|\?|$)/i.test(x.url||''));
-        const m=p&&String(p.url).match(/#(?:.*&)?k=([^&]+)/);if(m)return decodeURIComponent(m[1]);
+        const m=p&&String(p.url).match(/#(?:.*&)?k=([^&]+)/);if(m){liste.push(decodeURIComponent(m[1]));break}
       }catch(e){}
     }
-    return '';
+    return [...new Set(liste.map(s=>String(s).trim()).filter(Boolean))];
   }
+  async function nouriCode(){return (await nouriCodes())[0]||''}
   const lokalMerken=()=>{try{localStorage.setItem('ej-schein',JSON.stringify({id:scheinId,schein}))}catch(e){}};
   // Aus allen EJSchein-Einträgen den mit dem spätesten "bis" nehmen (es kann alte Doppel geben)
   function bestenEintrag(rows){
@@ -404,26 +410,36 @@ h3{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:3
     return best;
   }
   async function scheinAusDb(){
-    const c=await nouriCode(); if(!c) return;
-    try{
-      const r=await fetch(`${DB.url}/rest/v1/records?select=id,fields&tbl=eq.${DB.tbl}`,{headers:{apikey:DB.key,'x-nouri-code':c}});
-      if(!r.ok) return;
-      const b=bestenEintrag(await r.json()); if(!b) return;
-      scheinId=b.id; schein=b.s; lokalMerken(); renderSchein();
-    }catch(e){}
+    for(const c of await nouriCodes()){
+      try{
+        const r=await fetch(`${DB.url}/rest/v1/records?select=id,fields&tbl=eq.${DB.tbl}`,{headers:{apikey:DB.key,'x-nouri-code':c}});
+        if(!r.ok) continue;
+        const b=bestenEintrag(await r.json()); if(!b) continue;
+        gueltigerCode=c; scheinId=b.id; schein=b.s; lokalMerken(); renderSchein(); return;
+      }catch(e){}
+    }
   }
   const neueId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
   async function scheinSpeichern(s){
-    const c=await nouriCode();
-    if(!c) throw new Error('Freigabe-Code fehlt. Öffne myplan einmal auf diesem Gerät und versuche es dann erneut.');
-    const h={apikey:DB.key,'x-nouri-code':c,'Content-Type':'application/json',Prefer:'return=representation'};
-    // Alle EJSchein-Einträge auf den neuen Stand bringen – so bleiben keine alten Doppel mit altem Datum übrig
-    let r=await fetch(`${DB.url}/rest/v1/records?tbl=eq.${DB.tbl}`,{method:'PATCH',headers:h,body:JSON.stringify({fields:s})});
-    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(`Speichern fehlgeschlagen (${r.status}) ${t.slice(0,160)}`)}
-    let rows=await r.json().catch(()=>[]);
-    if(!Array.isArray(rows)||!rows.length){ // noch kein Eintrag -> neu anlegen
-      r=await fetch(`${DB.url}/rest/v1/records`,{method:'POST',headers:h,body:JSON.stringify({id:neueId(),tbl:DB.tbl,fields:s})});
-      if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(`Speichern fehlgeschlagen (${r.status}) ${t.slice(0,160)}`)}
+    const codes=await nouriCodes();
+    if(!codes.length) throw new Error('Freigabe-Code fehlt. Öffne myplan einmal auf diesem Gerät und versuche es dann erneut.');
+    const kopf=c=>({apikey:DB.key,'x-nouri-code':c,'Content-Type':'application/json',Prefer:'return=representation'});
+    // Alle EJSchein-Einträge auf den neuen Stand bringen – so bleiben keine alten Doppel mit altem Datum übrig.
+    // Jeden bekannten Code probieren: Mit falschem Code "sieht" die Datenbank keine Zeile (0 Treffer, kein Fehler).
+    let r, rows=[], c=codes[0];
+    for(const k of codes){
+      r=await fetch(`${DB.url}/rest/v1/records?tbl=eq.${DB.tbl}`,{method:'PATCH',headers:kopf(k),body:JSON.stringify({fields:s})});
+      if(!r.ok) continue;
+      rows=await r.json().catch(()=>[]);
+      if(Array.isArray(rows)&&rows.length){c=k;gueltigerCode=k;break}
+    }
+    if(!Array.isArray(rows)||!rows.length){ // wirklich noch kein Eintrag -> neu anlegen
+      r=await fetch(`${DB.url}/rest/v1/records`,{method:'POST',headers:kopf(c),body:JSON.stringify({id:neueId(),tbl:DB.tbl,fields:s})});
+      if(!r.ok){
+        const t=await r.text().catch(()=>'');
+        if(/42501|row-level security/i.test(t)) throw new Error('Die Datenbank erkennt den Freigabe-Code auf diesem Gerät nicht an. Öffne myplan einmal auf diesem Gerät (damit der aktuelle Code gespeichert wird) und versuche es dann erneut.');
+        throw new Error(`Speichern fehlgeschlagen (${r.status}) ${t.slice(0,160)}`);
+      }
       rows=await r.json().catch(()=>[]);
     }
     if(rows[0]&&rows[0].id) scheinId=rows[0].id;
